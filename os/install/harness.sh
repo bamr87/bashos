@@ -25,6 +25,29 @@ phase_harness() {
     os_dry || os_ok "cloned the hub into ${hub/#$OS_HOME/\~}"
   fi
 
+  # The fleet instance the console shows (ADR 0011), cloned under the hub so both modes see it.
+  local owner inst
+  owner=$(os_instance_owner "${BASHOS_INSTANCE_REPO:-}")
+  if [[ -n ${BASHOS_INSTANCE_REPO:-} && -z $owner ]]; then
+    os_warn "BASHOS_INSTANCE_REPO=$BASHOS_INSTANCE_REPO is not a GitHub repository URL — the harness will refuse to start"
+  elif [[ -n $owner ]]; then
+    inst="$hub/.fleet/instances/$owner"
+    if [[ -f $inst/_data/fleet.yml ]]; then
+      os_ok "fleet instance ${owner} at ${inst/#$OS_HOME/\~}"
+    elif [[ -e $inst ]]; then
+      os_warn "${inst/#$OS_HOME/\~} exists but is no fleet instance (no _data/fleet.yml) — left alone"
+    elif os_fake_root; then
+      os_log "${_os_d}skip (fake root):${_os_0} git clone --depth 1 $BASHOS_INSTANCE_REPO $inst"
+    elif [[ -d $hub ]]; then
+      os_run mkdir -p "$(dirname "$inst")"
+      if os_run git clone --quiet --depth 1 "$BASHOS_INSTANCE_REPO" "$inst"; then
+        os_dry || os_ok "cloned the ${owner} fleet instance into ${inst/#$OS_HOME/\~}"
+      else
+        os_warn "could not clone $BASHOS_INSTANCE_REPO — the harness refuses to start until it exists (or set BASHOS_INSTANCE_REPO= for the hub's own fleet)"
+      fi
+    fi
+  fi
+
   # Secrets for the console live here, never in os.conf: mode 0600, created once, never rewritten.
   env_file="$OS_HOME/.config/bashos/harness.env"
   if [[ -f $env_file ]]; then

@@ -395,6 +395,16 @@ os_user_shell() {
 # os_loopback HOST — true for an address only this machine can reach.
 os_loopback() { [[ $1 == 127.* || $1 == localhost || $1 == ::1 ]]; }
 
+# os_instance_owner URL — the GitHub owner of a fleet instance repository (…/OWNER/REPO[.git]),
+# or nothing for an empty or unrecognised URL. The instance the harness shows (bamr87/bamr87
+# ADR 0011) is cloned into the hub's .fleet/instances/OWNER/, which the hub's git ignores.
+os_instance_owner() {
+  local url=${1%/}
+  url=${url%.git}
+  [[ $url =~ github\.com[:/]([A-Za-z0-9][A-Za-z0-9-]*)/[A-Za-z0-9._-]+$ ]] && printf '%s' "${BASH_REMATCH[1]}"
+  return 0
+}
+
 # os_version — what is installed: the checkout's commit, or the build stamp of an image.
 os_version() {
   local stamp

@@ -111,6 +111,15 @@ An existing hand-made hook is adopted, never duplicated: if `~/.zprofile` alread
 
 It binds `127.0.0.1:4001` by default; reach it from another machine with `ssh -L 4001:127.0.0.1:4001 HOST`. A LAN address (`BASHOS_HARNESS_HOST=0.0.0.0`) is refused unless `DASH_CONSOLE_TOKEN` is set in `harness.env`; it then answers to `HOST`, `HOST.local` and loopback (`DASH_CONSOLE_ALLOWED_HOSTS`), and with `BASHOS_LAN_CIDR` set the installer opens the port in ufw for that subnet only. The console keeps its own rules — allowlisted operations, confirm-gated GitHub writes, never commits or merges — bashOS only supervises the process.
 
+**Whose fleet it shows.** The console serves one fleet instance ([bamr87/bamr87 ADR 0011](https://github.com/bamr87/bamr87/blob/main/docs/adr/0011-one-framework-many-instances.md)). `BASHOS_INSTANCE_REPO` (in `os.conf`) names the owner's control-plane repository; bashOS ships it set to `https://github.com/bash-365/.github`, BASH Consulting's.
+- The install phase clones it into the hub's `.fleet/instances/<owner>/`, which the hub's git ignores.
+- `bashos-harness` hands it to the console as `FLEET_HOME`. In compose mode that is the path under the container's `/workspace`.
+- The console then lists only that owner's repositories, writes to GitHub only for them, and presents as that owner.
+- A configured instance that is missing stops the harness (exit 78) rather than showing the hub's whole fleet in its place.
+- `BASHOS_INSTANCE_REPO=` (empty) serves the hub's own fleet.
+
+To move the checkout forward, run `git -C ~/dev/bamr87/.fleet/instances/<owner> pull`. To align it with the hub's kit, run `tools/dash upgrade --instance …` from the hub.
+
 ## The engine
 
 OpenCode is the dependency every bashOS command runs on, so a bashOS machine owns its own copy and keeps it on OpenCode's latest release ([`os/install/engine.sh`](../os/install/engine.sh)). `latest` means what npm's `latest` tag names for `opencode-ai`.

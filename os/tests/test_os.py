@@ -62,6 +62,8 @@ def env(root: Path, home: Path, tmp_path: Path) -> dict[str, str]:
         NO_COLOR="1",
         # The hub checkout the harness phase looks for (never cloned in a fake root).
         BASHOS_HUB_DIR=str(tmp_path / "hub"),
+        # The hub's own fleet unless a test names an instance (os.conf ships bash-365's).
+        BASHOS_INSTANCE_REPO="",
     )
     return e
 
@@ -569,6 +571,51 @@ def test_harness_compose_adds_the_forge_overlay_only_for_a_lan_bind(env, hub, tm
 def test_harness_without_a_hub_says_how_to_get_one(env):
     p = harness(env)
     assert p.returncode == 78 and "no hub checkout" in p.stderr  # EX_CONFIG: no restart loop
+
+
+@pytest.fixture
+def instance(hub) -> Path:
+    i = hub / ".fleet/instances/acme"
+    (i / "_data").mkdir(parents=True)
+    (i / "_data/fleet.yml").write_text("hub: {repo: acme/.github, owners: [acme]}\n")
+    return i
+
+
+ACME = "BASHOS_INSTANCE_REPO=https://github.com/acme/.github\n"
+
+
+@needs_bash
+def test_harness_shows_the_configured_fleet_instance(env, hub, instance):
+    p = harness({k: v for k, v in env.items() if k != "BASHOS_INSTANCE_REPO"}, ACME)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.strip() == f"FLEET_HOME={instance} {hub}/tools/console/run.sh"
+
+
+@needs_bash
+def test_harness_compose_hands_the_instance_by_its_path_in_the_container(env, hub, instance, tmp_path):
+    shims = tmp_path / "shims"
+    shims.mkdir()
+    (shims / "docker").write_text("#!/bin/sh\n")
+    (shims / "docker").chmod(0o755)
+    env = {k: v for k, v in env.items() if k != "BASHOS_INSTANCE_REPO"}
+    p = harness(dict(env, PATH=f"{shims}:{env['PATH']}"), "BASHOS_HARNESS=compose\n" + ACME)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.startswith("FLEET_HOME=/workspace/.fleet/instances/acme docker compose")
+
+
+@needs_bash
+def test_harness_refuses_a_missing_instance_rather_than_show_the_whole_fleet(env, hub):
+    p = harness({k: v for k, v in env.items() if k != "BASHOS_INSTANCE_REPO"}, ACME)
+    assert p.returncode == 78 and "no acme fleet instance" in p.stderr
+    p = harness({k: v for k, v in env.items() if k != "BASHOS_INSTANCE_REPO"},
+                "BASHOS_INSTANCE_REPO=not-a-url\n")
+    assert p.returncode == 78 and "not a GitHub repository URL" in p.stderr
+
+
+@needs_bash
+def test_the_shipped_config_shows_the_bash_365_instance():
+    conf = (OS / "config/os.conf").read_text()
+    assert "\nBASHOS_INSTANCE_REPO=https://github.com/bash-365/.github\n" in conf
 
 
 @needs_bash
