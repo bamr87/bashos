@@ -1,4 +1,4 @@
-# chui — the macOS terminal environment of bashOS (bamr87/bashos, chui/)
+# chui — the macOS terminal environment of bashOS (bash-365/bashos, chui/)
 #   brew bundle --file=Brewfile
 
 brew "git"

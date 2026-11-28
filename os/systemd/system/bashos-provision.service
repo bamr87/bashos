@@ -1,7 +1,7 @@
 # bashOS first boot: the machine's user, name and keys from a BASHOS-SEED drive (or tty1).
 [Unit]
 Description=bashOS first-boot provisioning
-Documentation=https://github.com/bamr87/bashos/blob/main/docs/OS.md
+Documentation=https://github.com/bash-365/bashos/blob/main/docs/OS.md
 ConditionPathExists=!/var/lib/bashos/provisioned
 # The seed and the network (the hub clone) first; the monitor's login after, so tty1 sees the user.
 After=local-fs.target network-online.target systemd-user-sessions.service

@@ -1,6 +1,6 @@
 [Unit]
 Description=bashOS: check for a new OpenCode release once a day (BASHOS_ENGINE_UPDATE)
-Documentation=https://github.com/bamr87/bashos/blob/main/docs/OS.md#the-engine
+Documentation=https://github.com/bash-365/bashos/blob/main/docs/OS.md#the-engine
 
 [Timer]
 OnCalendar=*-*-* 04:17

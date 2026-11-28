@@ -1,7 +1,7 @@
 # Keeps the shared tmux console's bashos window present. Never attaches, prints or steals focus.
 [Unit]
 Description=bashOS heal: the console's bashos window
-Documentation=https://github.com/bamr87/bashos/blob/main/docs/OS.md
+Documentation=https://github.com/bash-365/bashos/blob/main/docs/OS.md
 
 [Service]
 Type=oneshot

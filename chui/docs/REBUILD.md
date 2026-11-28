@@ -68,7 +68,7 @@ A `format=2` snapshot lists every path chui links. When the snapshot has no copy
 
 1. Homebrew
 2. `gh auth login`
-3. `gh repo clone bamr87/bashos ~/github/bashos`
+3. `gh repo clone bash-365/bashos ~/github/bashos`
 4. `~/github/bashos/bin/bashos chui install`
 5. Font: MesloLGS NF
 6. `exec zsh` then `chui check`

@@ -429,7 +429,7 @@ def chui(ctx: typer.Context) -> None:
     if root is None:
         typer.echo(
             "bashos: chui ships in the bashOS source tree, not the wheel.\n"
-            "  gh repo clone bamr87/bashos ~/github/bashos\n"
+            "  gh repo clone bash-365/bashos ~/github/bashos\n"
             "  ~/github/bashos/bin/bashos chui install",
             err=True,
         )
@@ -460,7 +460,7 @@ def os_layer(ctx: typer.Context) -> None:
     if root is None:
         typer.echo(
             "bashos: the OS layer ships in the bashOS source tree, not the wheel.\n"
-            "  curl -fsSL https://raw.githubusercontent.com/bamr87/bashos/main/os/boot.sh | bash",
+            "  curl -fsSL https://raw.githubusercontent.com/bash-365/bashos/main/os/boot.sh | bash",
             err=True,
         )
         raise typer.Exit(1)

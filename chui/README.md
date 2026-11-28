@@ -9,7 +9,7 @@ The macOS terminal environment of bashOS: Oh My Zsh + Powerlevel10k + modern CLI
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 brew install git gh && gh auth login
-gh repo clone bamr87/bashos ~/github/bashos
+gh repo clone bash-365/bashos ~/github/bashos
 ~/github/bashos/bin/bashos chui install --dry-run   # see every change first
 ~/github/bashos/bin/bashos chui install
 exec zsh
