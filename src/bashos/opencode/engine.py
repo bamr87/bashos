@@ -35,10 +35,12 @@ from typing import Any
 from .. import events
 from ..config import KernelConfig
 from ..registry import CommandSpec, find_root, load_registry
-from . import auth, project, server
+from . import auth, fallback, project, server
 from .client import (
     EmptyCompletion,
+    EngineAuthError,
     EngineHTTPError,
+    EngineUnreachable,
     OpencodeClient,
     OpencodeError,
     PromptResult,
@@ -233,6 +235,8 @@ class OpencodeEngine:
             # the binary's major
             binary = await server.resolve_binary()
             env_extra, self.auth_status = auth.engine_environment(binary.major)
+            # the fallback provider (e.g. local Ollama) is credential-free config
+            env_extra = fallback.with_provider(env_extra, self.config.fallback_model)
             self._handle = await server.spawn(
                 directory=str(self.root),
                 log_path=self._log_path(),
@@ -404,13 +408,55 @@ class OpencodeEngine:
         sink: events.EventSink | None,
     ) -> PromptResult:
         """One prompt on a fresh session, deleted afterwards — the one-shot
-        semantics `complete()` and `act()` have always had."""
+        semantics `complete()` and `act()` have always had.
+
+        When the primary model fails and `fallback_model` is set, the prompt is
+        rerun once, on a fresh session, under the same agent and policy
+        (`fallback.py`). A user's Stop is never retried.
+        """
+        try:
+            result = await self._run_once(prompt, agent=agent, system=system, sink=sink)
+        except (RunAborted, EngineUnreachable, EngineAuthError):
+            # a Stop, or an engine problem the fallback would hit too
+            raise
+        except OpencodeError:
+            if not self._fallback_model():
+                raise
+        else:
+            if not result.failed or result.aborted or not self._fallback_model():
+                return result
+        return await self._run_once(
+            prompt, agent=agent, system=system, sink=sink, model=self._fallback_model()
+        )
+
+    def _fallback_model(self) -> str | None:
+        """The configured fallback, unless it is the primary model itself."""
+        model = self.config.fallback_model
+        if not model or fallback.split(model) is None:
+            return None
+        if model == project.qualify_model(self.config.model):
+            return None
+        return model
+
+    async def _run_once(
+        self,
+        prompt: str,
+        *,
+        agent: str,
+        system: str | None,
+        sink: events.EventSink | None,
+        model: str | None = None,
+    ) -> PromptResult:
         session = await self.open_session(agent)
         _emit(sink, events.LifecycleEvent(
             session_id=session.session_id, phase="session.created"
         ))
+        if model:
+            _emit(sink, events.LifecycleEvent(
+                session_id=session.session_id, phase="fallback"
+            ))
         try:
-            return await session.prompt(prompt, system=system, sink=sink)
+            return await session.prompt(prompt, system=system, sink=sink, model=model)
         finally:
             await session.close()
             _emit(sink, events.LifecycleEvent(
@@ -449,7 +495,9 @@ class EngineSession:
         *,
         system: str | None = None,
         sink: events.EventSink | None = None,
+        model: str | None = None,
     ) -> PromptResult:
+        """One turn. `model` overrides the configured model (a qualified engine id)."""
         self._aborted = False
         client = self.engine.client
         live = asyncio.Event()
@@ -468,7 +516,7 @@ class EngineSession:
                     text,
                     agent=self.agent,
                     system=system,
-                    model=project.qualify_model(self.engine.config.model),
+                    model=model or project.qualify_model(self.engine.config.model),
                 )
             except OpencodeError as exc:
                 await client.abort(self.session_id)

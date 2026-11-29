@@ -103,6 +103,16 @@ def get_chat_model(
 ) -> BaseChatModel:
     backend = resolve_backend(config)
     name = model or config.model
+    if backend in (BACKEND_API, BACKEND_CLAUDE_CODE):
+        return _with_engine_fallback(_completion_model(backend, name, config), config)
+    from ..opencode.model import OpencodeChatModel
+
+    cfg = config if name == config.model else config.model_copy(update={"model": name})
+    # event_sink is engine-only: the fallback backends have no event stream
+    return OpencodeChatModel(kernel_config=cfg, event_sink=event_sink)
+
+
+def _completion_model(backend: str, name: str, config: KernelConfig) -> BaseChatModel:
     if backend == BACKEND_API:
         from langchain_anthropic import ChatAnthropic
 
@@ -111,15 +121,25 @@ def get_chat_model(
             max_tokens=config.max_output_tokens,
             default_request_timeout=300.0,
         )
-    if backend == BACKEND_CLAUDE_CODE:
-        from .claude_code import ClaudeCodeChatModel
+    from .claude_code import ClaudeCodeChatModel
 
-        return ClaudeCodeChatModel(model=name)
+    return ClaudeCodeChatModel(model=name)
+
+
+def _with_engine_fallback(primary: BaseChatModel, config: KernelConfig) -> BaseChatModel:
+    """Wrap a completion-only backend so a failure is answered by the engine on
+    `fallback_model` (see `runtime/fallback.py`); unchanged when none is set."""
+    from ..opencode import fallback as engine_fallback
+
+    target = config.fallback_model
+    if engine_fallback.split(target) is None:
+        return primary
     from ..opencode.model import OpencodeChatModel
+    from .fallback import FallbackChatModel
 
-    cfg = config if name == config.model else config.model_copy(update={"model": name})
-    # event_sink is engine-only: the fallback backends have no event stream
-    return OpencodeChatModel(kernel_config=cfg, event_sink=event_sink)
+    # the engine runs the fallback as its primary model, so it has nothing left to retry
+    engine_cfg = config.model_copy(update={"model": target})
+    return FallbackChatModel(primary=primary, fallback=OpencodeChatModel(kernel_config=engine_cfg))
 
 
 def models_for(

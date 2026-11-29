@@ -63,7 +63,7 @@ class PermissionEvent(EngineEvent):
 
 @dataclass(frozen=True)
 class LifecycleEvent(EngineEvent):
-    phase: str  # "session.created" | "prompt.started" | "prompt.finished" |
+    phase: str  # "session.created" | "fallback" | "prompt.started" | "prompt.finished" |
     # "session.deleted" | "stream.lost" | "stream.reconnected"
 
 

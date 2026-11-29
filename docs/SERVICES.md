@@ -65,6 +65,7 @@ bashos run "/sh list open ports"                      # kernel spans → Phoenix
 ```
 
 - In compose, `langgraph-dev` ships with tracing on, pointed at the bundled `phoenix` service.
+- Phoenix turns authentication on by default when it listens beyond loopback, as it does in compose. Create a system API key in its UI (Settings → API Keys) and set `PHOENIX_API_KEY` in `.env`; `phoenix.otel` sends it as a bearer token. Without it every span is refused (HTTP 401, gRPC `UNAUTHENTICATED`) and the exporter only logs the failure.
 - Spans cover kernel nodes and loop structure. On the `claude-code` backend the model call runs inside the `claude` subprocess, so its span carries timing but not token-level detail; the `api` backend yields full LLM telemetry.
 
 ### Already running a Phoenix?
