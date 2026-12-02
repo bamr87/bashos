@@ -28,11 +28,13 @@ LangChain and LangGraph are **libraries, not services** — the terminal runs th
 | `phoenix`       | `arizephoenix/phoenix`      | 6006 (`BASHOS_PHOENIX_UI_PORT`), 4317 (`BASHOS_PHOENIX_GRPC_PORT`) | [Arize Phoenix](https://github.com/Arize-ai/phoenix) observability: UI + OTLP collectors, data persisted in the `phoenix-data` volume |
 | `langgraph-dev` | built from `docker/Dockerfile` | 2024 (`BASHOS_LANGGRAPH_PORT`)         | LangGraph API server loading `langgraph.json` → `bashos.kernel.server:graph` |
 | `bashos`        | built from `docker/Dockerfile` | —                                      | the terminal itself; `profiles: [cli]`, started explicitly |
+| `gui`           | built from `docker/Dockerfile` | 8765 on 127.0.0.1 (`BASHOS_GUI_PORT`)  | the GUI desktop (`bashos gui`); `profiles: [gui]`. It binds every interface inside the container and is published on the host's loopback only; host and container ports match because the GUI's Host guard accepts its own port alone. The token-carrying entry URL is in `docker compose logs gui` — open it with `127.0.0.1` in place of `0.0.0.0` |
 
 ```bash
 docker compose up -d                 # phoenix + langgraph-dev
 docker compose run --rm bashos       # interactive containerized REPL
 docker compose run --rm bashos bashos list   # one-shot inside the container
+docker compose --profile gui up -d   # the GUI desktop, containerized
 docker compose down                  # stop (phoenix data survives in the volume)
 ```
 

@@ -3,6 +3,7 @@
 #   docker compose up -d            → phoenix (observability) + langgraph-dev (kernel API)
 #   docker compose run bashos       → the desktop, containerized (profile: cli; tty is allocated)
 #   docker compose run bashos run "/sh …"  → one-shot, containerized
+#   docker compose --profile gui up -d     → the GUI desktop, containerized (127.0.0.1:8765)
 #
 # The terminal remains the core access point — these services are optional
 # infrastructure around it: Phoenix traces every kernel loop, and the LangGraph
@@ -67,6 +68,28 @@ services:
       BASHOS_BACKEND: ${BASHOS_BACKEND:-}
       BASHOS_OPENCODE_AUTH: ${BASHOS_OPENCODE_AUTH:-}
       PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+
+  gui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    profiles: ["gui"]   # start explicitly: docker compose --profile gui up -d
+    # The GUI binds every interface *inside* the container so the port can be
+    # published, and is published on the host's loopback only. Its Host-header
+    # guard accepts its own port alone, so the host and container ports match.
+    # The entry URL (token included) is in `docker compose logs gui`; open it
+    # with 127.0.0.1 in place of 0.0.0.0.
+    command: ["bashos", "gui", "--browser", "--no-open", "--host", "0.0.0.0", "--port", "${BASHOS_GUI_PORT:-8765}"]
+    ports:
+      - "127.0.0.1:${BASHOS_GUI_PORT:-8765}:${BASHOS_GUI_PORT:-8765}"
+    environment:
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BASHOS_MODEL: ${BASHOS_MODEL:-claude-opus-5-5}
+      BASHOS_BACKEND: ${BASHOS_BACKEND:-}
+      BASHOS_OPENCODE_AUTH: ${BASHOS_OPENCODE_AUTH:-}
+      PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+    restart: unless-stopped
 
 volumes:
   phoenix-data:

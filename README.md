@@ -208,6 +208,7 @@ LangChain and LangGraph run **in-process as libraries** — the terminal needs n
 ```bash
 docker compose up -d           # phoenix + langgraph-dev
 docker compose run bashos      # the terminal itself, containerized
+docker compose --profile gui up -d   # the GUI desktop, containerized (127.0.0.1:8765)
 ```
 
 | service        | port | what it is |
@@ -215,6 +216,7 @@ docker compose run bashos      # the terminal itself, containerized
 | `phoenix`      | 6006 | [Arize Phoenix](https://github.com/Arize-ai/phoenix) — every kernel loop traced (UI + OTLP HTTP; gRPC on 4317) |
 | `langgraph-dev`| 2024 | LangGraph API server exposing the **same kernel graph** over HTTP (`langgraph.json` → `kernel`; LangGraph Studio-compatible) |
 | `bashos`       | —    | the terminal, containerized (`profiles: [cli]` — started explicitly) |
+| `gui`          | 8765 | the GUI desktop, containerized (`profiles: [gui]`); published on the host's loopback only, entry URL in `docker compose logs gui` |
 
 A container cannot run an interactive `claude` login, so set `CLAUDE_CODE_OAUTH_TOKEN` (mint with `claude setup-token`) or `ANTHROPIC_API_KEY` in `.env`. Port remapping, an external Phoenix, and tracing without containers are in [docs/SERVICES.md](docs/SERVICES.md).
 
