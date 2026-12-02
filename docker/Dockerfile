@@ -2,7 +2,10 @@
 # `langgraph-dev` API server. Node carries two things bashOS needs: the
 # OpenCode engine it runs on, and the Claude Code CLI (the fallback backend,
 # and the source of the OAuth credential the engine is wired with).
-FROM python:3.15-slim
+# 3.14, not 3.15: the [trace] extra's openinference-instrumentation-langchain
+# has no release for Python 3.15 yet (every version requires <3.15), so a 3.15
+# base fails at pip install. Move with pyproject's classifiers and the CI matrix.
+FROM python:3.14-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
