@@ -5,6 +5,7 @@
 - **Status:** proposed, 2026-12-02. Decisions D1–D7 below are the maintainer's; each phase starts once the decisions it depends on are made.
 - **Revises:** [ADR 0005](../adr/0005-bashos-is-amrchy-plus-a-layer.md) decisions 1, 5 and 7, and [ADR 0003](../adr/0003-bashos-on-omarchy.md) decision 3. ADR 0006 records the outcome.
 - **Absorbs:** epic [#73](https://github.com/bash-365/bashos/issues/73) and issues #76–#80.
+- **Tracked in:** epic #73, with one issue per phase, [#134](https://github.com/bash-365/bashos/issues/134) to [#139](https://github.com/bash-365/bashos/issues/139). Each phase's work items are its sub-issues, labelled `amrchy-foundation`.
 
 ## The shift
 
@@ -92,7 +93,11 @@ On a machine:
 | D6 | Desktop surfaces on Amrchy | Hyprland tiles bashOS's apps, Quickshell shows its status, the GUI runs as a web app, and the in-browser window-manager roadmap (`docs/frontend/`) pauses | Keep growing window management inside the GUI and the Textual desktop | A window manager inside a Hyprland window is a desktop in a desktop. Off Amrchy, the Textual desktop keeps its own |
 | D7 | Where framework extensions live | bamr87/amrchy, fork-owned, then offered to omacom/omarchy | Propose them upstream first and wait | Phases 2–4 need them. Upstream adoption would later remove the divergence |
 
+The maintainer decides these in [#141](https://github.com/bash-365/bashos/issues/141), which drafts ADR 0006.
+
 ## Phase 0: line up the two repositories
+
+Tracked in [#134](https://github.com/bash-365/bashos/issues/134).
 
 No redesign yet. This phase clears the ground and fixes one live issue.
 
@@ -104,6 +109,8 @@ No redesign yet. This phase clears the ground and fixes one live issue.
 **Done when:** the framework matches bamr87/amrchy's main, `os-iso` builds and installs, and the engine contract passes with the hostile global config in place.
 
 ## Phase 1: layers contract v2, in bamr87/amrchy
+
+Tracked in [#135](https://github.com/bash-365/bashos/issues/135). bamr87/amrchy has issues turned off, so its work is tracked here.
 
 A layer today is two scripts. For anything else bashOS needs on the desktop, it would have to write into the user's own files: the menu extension, `hypr/autostart.lua`, the plugin directory. Both repositories forbid that. So extend the contract generically, one PR per contribution. Each PR gets a case in `test/shell.d/layers-test.sh`, a line in `default/upstream.toml`'s fork-owned paths, and a row in `docs/layers.md`.
 
@@ -122,6 +129,8 @@ Each contribution adds one call into an upstream file, against a contract design
 
 ## Phase 2: bashOS as packages ([#76](https://github.com/bash-365/bashos/issues/76))
 
+Tracked in [#136](https://github.com/bash-365/bashos/issues/136).
+
 1. `os/pkg/bashos/PKGBUILD` puts `/opt/bashos` in place, with its virtualenv built at package time, `bashos` on `PATH`, and the units (harness, heal, engine update). It depends on the exact Python minor Arch ships and is rebuilt when Arch moves it: on a rolling release, a Python bump otherwise breaks the virtualenv.
 2. `os/pkg/bashos-settings/PKGBUILD` holds the brand (Phase 5).
 3. The ISO build builds both beside the framework's own packages, and the layer's `packages` list puts them on the offline mirror.
@@ -132,16 +141,20 @@ Each contribution adds one call into an upstream file, against a contract design
 
 ## Phase 3: machine setup on Amrchy's mechanisms; Debian retired
 
+Tracked in [#137](https://github.com/bash-365/bashos/issues/137).
+
 1. Split the `os/install/` phases between the package (`runtime`, `system`, units) and the layer's `user.sh` (`console`, `harness`, `finish`). `preflight` and `packages` go away.
 2. Move `os/migrations/` to the layer's migrations; the names and per-user state carry over unchanged.
 3. `amrchy update` becomes the update path. `bashos os update` stays as a thin alias.
 4. The console at login moves from the managed block in the user's `hypr/autostart.lua` to a `post-boot` hook. A migration removes the old block.
-5. Retire Debian (D3): delete `os/image/`, `os/packages/*.list`, `os/bin/bashos-provision`, the kiosk in `bashos-console`, `os-image.yml` and every `debian` branch of `os_base`. Mark feature BASHOS-028 retired.
+5. Retire Debian (D3): delete `os/image/`, `os/packages/*.list`, `os/bin/bashos-provision`, the kiosk in `bashos-console`, `os-image.yml` and every `debian` branch of `os_base`. Mark feature BASHOS-028 `deprecated`.
 6. Keep `os/lib.sh`'s dry-run and fake-root helpers only where `bashos os` still writes to the machine.
 
 **Done when:** no Debian branch is left in `os/`, `os/tests` runs against one base, and `bashos os install --dry-run` on Amrchy lists only the package and the user steps.
 
 ## Phase 4: bashOS in the Amrchy desktop ([#78](https://github.com/bash-365/bashos/issues/78), [#79](https://github.com/bash-365/bashos/issues/79))
+
+Tracked in [#138](https://github.com/bash-365/bashos/issues/138).
 
 1. **Shell plugin `bashos`.** A bar widget shows the engine, harness and policy verdict. A panel shows health, the engine and recent runs, with launch buttons. It is a view under hard rule 1: it reads `bashos os status --json` (new) and runs kernel lines only through `bashos run`. It reacts to events rather than polling, per Amrchy's background-work rule; an idle shell that spawns a process fails `shell-idle-spawn-test.sh`.
 2. **Menu.** A bashOS submenu: Console, Ask (input mode into `bashos run`), Health, Engine, GUI, Update.
@@ -155,6 +168,8 @@ Each contribution adds one call into an upstream file, against a contract design
 **Done when:** each piece is checked in a running session per amrchy's `agents/skills/visual-verification.md`, and amrchy's CLI and shell tests pass with the layer installed.
 
 ## Phase 5: the brand and the image ([#77](https://github.com/bash-365/bashos/issues/77), [#80](https://github.com/bash-365/bashos/issues/80))
+
+Tracked in [#139](https://github.com/bash-365/bashos/issues/139).
 
 1. Ship a `bash` theme built from bash-365.com's brand (navy `#001138`, gold `#FFD42A`, the pyramid mark) as an Amrchy theme in `bashos-settings`.
 2. The boot splash, the login screen and the about panel say bashOS. Framework commands and paths keep Amrchy's names (D1).
@@ -206,8 +221,8 @@ Constitution §1 already says bashOS "boots as Amrchy … with bashOS as its lay
 ## First pull requests, in order
 
 1. The maintainer merges amrchy#7, amrchy#8 and #130.
-2. bashos: isolate the engine's config, with the hostile-config contract case.
-3. bashos: ADR 0006, carrying D1–D7, as proposed.
-4. bashos: bring the framework current, by pull or pin per D2, with `iso.conf`'s builder pins.
-5. amrchy: the layers contract's `packages`, `migrations` and `hooks`.
-6. bashos: `os/pkg/bashos`, built by the ISO build and listed in the layer.
+2. bashos: isolate the engine's config, with the hostile-config contract case ([#140](https://github.com/bash-365/bashos/issues/140)).
+3. bashos: ADR 0006, carrying D1–D7, as proposed ([#141](https://github.com/bash-365/bashos/issues/141)).
+4. bashos: bring the framework current, by pull or pin per D2, with `iso.conf`'s builder pins ([#142](https://github.com/bash-365/bashos/issues/142)).
+5. amrchy: the layers contract's `packages`, `migrations` and `hooks` ([#143](https://github.com/bash-365/bashos/issues/143), [#144](https://github.com/bash-365/bashos/issues/144), [#145](https://github.com/bash-365/bashos/issues/145)).
+6. bashos: `os/pkg/bashos`, built by the ISO build and listed in the layer ([#149](https://github.com/bash-365/bashos/issues/149), [#150](https://github.com/bash-365/bashos/issues/150)).
