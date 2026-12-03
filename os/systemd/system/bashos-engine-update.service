@@ -1,6 +1,6 @@
 [Unit]
 Description=bashOS: OpenCode, the engine, on its latest release that passes the policy contract
-Documentation=https://github.com/bamr87/bashos/blob/main/docs/OS.md#the-engine
+Documentation=https://github.com/bash-365/bashos/blob/main/docs/OS.md#the-engine
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/usr/local/bin/bashos-os

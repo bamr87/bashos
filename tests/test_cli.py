@@ -89,7 +89,7 @@ def test_chui_outside_a_source_tree_says_how_to_get_it(monkeypatch, tmp_path):
     monkeypatch.setenv("BASHOS_CHUI_ROOT", str(tmp_path))
     result = runner.invoke(app, ["chui", "install"])
     assert result.exit_code == 1
-    assert "gh repo clone bamr87/bashos" in result.output
+    assert "gh repo clone bash-365/bashos" in result.output
 
 
 def test_os_layer_is_found_in_the_source_tree():

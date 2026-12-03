@@ -2,7 +2,7 @@
 
 > bashOS's direction is to become the ultimate open home for all things terminal-first AI runtime: data, tools, resources and transparency, with an inspectable kernel for slash commands and a GUI that sits beside the terminal, not above it, for everyone ([constitution](docs/constitution.md) §1).
 
-[![CI](https://github.com/bamr87/bashos/actions/workflows/ci.yml/badge.svg)](https://github.com/bamr87/bashos/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/bash-365/bashos/actions/workflows/ci.yml/badge.svg)](https://github.com/bash-365/bashos/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Overview
 
@@ -259,7 +259,7 @@ Contributions are welcome via pull request. Use [Conventional Commits](https://w
 
 ## Changelog
 
-Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which release-please writes from Conventional Commits when a release PR merges; the full record is in the [commit history](https://github.com/bamr87/bashos/commits/main). Tagged versions are on the [releases page](https://github.com/bamr87/bashos/releases).
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), which release-please writes from Conventional Commits when a release PR merges; the full record is in the [commit history](https://github.com/bash-365/bashos/commits/main). Tagged versions are on the [releases page](https://github.com/bash-365/bashos/releases).
 
 ## License
 

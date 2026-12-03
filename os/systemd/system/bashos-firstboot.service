@@ -2,7 +2,7 @@
 # The ISO's layer (os/amrchy/layer/system.sh) installs and arms this; bashos-firstboot disarms it.
 [Unit]
 Description=bashOS first boot on Amrchy (runtime, engine, hub)
-Documentation=https://github.com/bamr87/bashos/blob/main/docs/OS.md
+Documentation=https://github.com/bash-365/bashos/blob/main/docs/OS.md
 ConditionPathExists=/var/lib/bashos/firstboot-pending
 # Amrchy masks NetworkManager-wait-online, so the network is not waited for here: the script
 # checks it, and exits 75 to be started again a minute later until it is up.

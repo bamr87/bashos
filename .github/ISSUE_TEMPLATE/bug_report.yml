@@ -10,7 +10,7 @@ body:
       value: >-
         Found a security problem, such as a tool-policy bypass or a leaked credential?
         Do not file it here: report it privately as the
-        [security policy](https://github.com/bamr87/bashos/security/policy) describes.
+        [security policy](https://github.com/bash-365/bashos/security/policy) describes.
   - type: textarea
     id: what
     attributes:

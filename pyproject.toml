@@ -60,9 +60,9 @@ gui = ["pywebview>=6.2.1"]
 trace = ["arize-phoenix-otel>=0.17.3", "openinference-instrumentation-langchain>=0.1.81"]
 
 [project.urls]
-Repository = "https://github.com/bamr87/bashos"
-Documentation = "https://github.com/bamr87/bashos/blob/main/docs/HARNESS.md"
-Issues = "https://github.com/bamr87/bashos/issues"
+Repository = "https://github.com/bash-365/bashos"
+Documentation = "https://github.com/bash-365/bashos/blob/main/docs/HARNESS.md"
+Issues = "https://github.com/bash-365/bashos/issues"
 
 [project.scripts]
 bashos = "bashos.shell.cli:main"

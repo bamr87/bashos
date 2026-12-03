@@ -20,7 +20,7 @@ bin/bashos os amrchy status          # amrchy/ against bamr87/amrchy
 bashos os image build --docker       # the Debian disk image (image/README.md)
 ```
 
-On a fresh Debian 13 box with nothing checked out, the one-liner clones into `/opt/bashos` and runs the same installer: `curl -fsSL https://raw.githubusercontent.com/bamr87/bashos/main/os/boot.sh | bash` (read it first).
+On a fresh Debian 13 box with nothing checked out, the one-liner clones into `/opt/bashos` and runs the same installer: `curl -fsSL https://raw.githubusercontent.com/bash-365/bashos/main/os/boot.sh | bash` (read it first).
 
 ## Layout
 

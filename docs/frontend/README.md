@@ -4,7 +4,7 @@
 
 Documentation for an **OS-shell evolution** of the bashOS L6 web/native surface: multi-window / side-by-side / desktop metaphors on top of the existing desktop GUI — preferring IDE / tmux density over marketing nostalgia.
 
-**Repo:** [bamr87/bashos](https://github.com/bamr87/bashos)  
+**Repo:** [bash-365/bashos](https://github.com/bash-365/bashos)  
 **Surface:** `bashos gui` — [`../DESKTOP.md`](../DESKTOP.md), [`../DESKTOP-TOUR.md`](../DESKTOP-TOUR.md). These docs and that surface now ship together in [PR #20](https://github.com/bamr87/bashos/pull/20); **Phase 0 of the roadmap is implemented**.  
 **Canonical desktop docs (when #20 merges):** [`../DESKTOP.md`](../DESKTOP.md), [`../DESKTOP-TOUR.md`](../DESKTOP-TOUR.md)  
 **Relationship one-pager:** [RELATION-TO-DESKTOP.md](./RELATION-TO-DESKTOP.md)  

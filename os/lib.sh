@@ -18,7 +18,7 @@ BASHOS_OS_DRY_RUN="${BASHOS_OS_DRY_RUN:-0}"
 BASHOS_OS_IMAGE="${BASHOS_OS_IMAGE:-0}"
 # Where the layer is installed on the machine: the bashOS checkout every link points into.
 BASHOS_OS_PATH="${BASHOS_OS_PATH:-/opt/bashos}"
-BASHOS_OS_REPO="${BASHOS_OS_REPO:-https://github.com/bamr87/bashos}"
+BASHOS_OS_REPO="${BASHOS_OS_REPO:-https://github.com/bash-365/bashos}"
 
 # Markers for the blocks bashOS owns inside a user's dotfiles. Everything outside them is the
 # user's and is never rewritten (the same contract as chui's local.zsh block).

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # os/boot.sh — the one-line install, Omarchy-style, on a fresh Debian 13 machine:
 #
-#   curl -fsSL https://raw.githubusercontent.com/bamr87/bashos/main/os/boot.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/bash-365/bashos/main/os/boot.sh | bash
 #
 # Clones bashOS into /opt/bashos (root-owned: the platform is not writable by the user's
 # processes) and runs its installer as you, with sudo for the system phases. Read it first.
@@ -11,7 +11,7 @@ set -Eeuo pipefail
 
 ref=${BASHOS_REF:-main}
 path=${BASHOS_OS_PATH:-/opt/bashos}
-repo=${BASHOS_OS_REPO:-https://github.com/bamr87/bashos}
+repo=${BASHOS_OS_REPO:-https://github.com/bash-365/bashos}
 
 cat <<'LOGO'
  _             _    ___  ____
