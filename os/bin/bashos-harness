@@ -9,6 +9,9 @@
 #   native   the hub's tools/console/run.sh (uvicorn), as this user
 #   compose  the hub's `console` compose service, foreground, so systemd supervises it
 #   off      exit 0 — nothing to serve
+#
+# With BASHOS_INSTANCE_REPO set, the console shows that owner's fleet instance (FLEET_HOME,
+# bamr87/bamr87 ADR 0011) from the hub's .fleet/instances/<owner>/, and refuses to start without it.
 set -Eeuo pipefail
 
 _src="${BASH_SOURCE[0]}"
@@ -48,6 +51,18 @@ port=${BASHOS_HARNESS_PORT:-4001}
 [[ $mode == native || $mode == compose ]] || cfg_die "BASHOS_HARNESS=$mode (native | compose | off)"
 [[ -d $hub/tools/console ]] || cfg_die "no hub checkout at $hub — run: bashos os install --only harness (or set BASHOS_HUB_DIR)"
 
+# The fleet instance the console shows (bamr87/bamr87 ADR 0011): only that owner's repositories.
+# A configured instance that is not there stops the harness — it never falls back to showing the
+# hub's whole fleet in its place.
+instance=""
+if [[ -n ${BASHOS_INSTANCE_REPO:-} ]]; then
+  owner=$(os_instance_owner "$BASHOS_INSTANCE_REPO")
+  [[ -n $owner ]] || cfg_die "BASHOS_INSTANCE_REPO=$BASHOS_INSTANCE_REPO is not a GitHub repository URL"
+  instance="$hub/.fleet/instances/$owner"
+  [[ -f $instance/_data/fleet.yml ]] ||
+    cfg_die "no $owner fleet instance at $instance — run: bashos os install --only harness (or set BASHOS_INSTANCE_REPO= to serve the hub's own fleet)"
+fi
+
 # A LAN listener without a token would hand the console's operations to the network.
 if ! os_loopback "$host"; then
   [[ -n ${DASH_CONSOLE_TOKEN:-} ]] ||
@@ -64,6 +79,7 @@ export PATH
 
 if [[ $mode == native ]]; then
   export CONSOLE_HOST="$host" CONSOLE_PORT="$port"
+  [[ -z $instance ]] || export FLEET_HOME="$instance"
   cmd=("$hub/tools/console/run.sh")
 else
   os_has docker || cfg_die "BASHOS_HARNESS=compose needs docker"
@@ -73,12 +89,14 @@ else
     files+=(-f "$hub/compose/forge.yml")
   fi
   export CONSOLE_PORT="$port"
+  # The compose console mounts the hub at /workspace, so the instance is at the same place under it.
+  [[ -z $instance ]] || export FLEET_HOME="/workspace/${instance#"$hub"/}"
   cmd=(docker compose --project-directory "$hub" "${files[@]}" up --no-log-prefix console)
 fi
 
 if [[ ${1:-} == --print ]]; then
-  printf '%s\n' "${cmd[*]}"
+  printf '%s\n' "${FLEET_HOME:+FLEET_HOME=$FLEET_HOME }${cmd[*]}"
   exit 0
 fi
-echo "bashos-harness: $mode on $host:$port from $hub"
+echo "bashos-harness: $mode on $host:$port from $hub${FLEET_HOME:+ — the fleet instance at $FLEET_HOME}"
 exec "${cmd[@]}"
