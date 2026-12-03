@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/bash-365/bashos/compare/bashos-v1.0.0...bashos-v1.1.0) (2026-12-03)
+
+
+### Features
+
+* **engine:** fall back to a local Ollama model when Claude fails ([#131](https://github.com/bash-365/bashos/issues/131)) ([9a2e91a](https://github.com/bash-365/bashos/commit/9a2e91a36eed9fb753ee6ae3c6452fe659cdbe58))
+* **os:** the harness shows the bash-365 fleet instance (FLEET_HOME) ([#128](https://github.com/bash-365/bashos/issues/128)) ([21924f8](https://github.com/bash-365/bashos/commit/21924f8ec3106c0a9b6b1be0fe760844b454fb06))
+
+
+### Bug Fixes
+
+* **docker:** hold the image on Python 3.14 until openinference allows 3.15 ([#132](https://github.com/bash-365/bashos/issues/132)) ([1fdfa82](https://github.com/bash-365/bashos/commit/1fdfa827369c684b448b6213dbd8410e4847f987))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([37e91c9](https://github.com/bash-365/bashos/commit/37e91c96a86a765a448ca3930e6fa2b820b566fa))
+* **one-os:** pin netboot.xyz to the tagged 3.0.3 release ([1a64570](https://github.com/bash-365/bashos/commit/1a64570c1e56b943012ad002416bd297f975f8a8))
+
+
+### Documentation
+
+* **plans:** rebuild bashOS on Amrchy as its foundation ([#133](https://github.com/bash-365/bashos/issues/133)) ([2752de9](https://github.com/bash-365/bashos/commit/2752de977eb9e7100742ca821b25a76d01cbad55))
+
 ## [1.0.0](https://github.com/bamr87/bashos/compare/bashos-v0.1.0...bashos-v1.0.0) (2026-11-18)
 
 
