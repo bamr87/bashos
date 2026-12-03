@@ -226,12 +226,13 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [BASHOS-041](../../features/features.yml) | The bashOS ISO, its unattended seed and first boot | partial | [`os/iso/build.sh`](../../os/iso/build.sh) · [`docs/AMRCHY.md`](../AMRCHY.md) | TBD |
 | [BASHOS-042](../../features/features.yml) | one-os: machine profiles | shipped | [`one-os/scripts/oneos-machine`](../../one-os/scripts/oneos-machine) · [`one-os/docs/reference/machines.md`](../../one-os/docs/reference/machines.md) | TBD |
 | [BASHOS-044](../../features/features.yml) | Missions in constitution §1 | planned | [`docs/constitution.md`](../constitution.md) | §1.1 |
+| [BASHOS-045](../../features/features.yml) | Local-model fallback for engine runs | shipped | [`src/bashos/opencode/fallback.py`](../../src/bashos/opencode/fallback.py) · [`docs/OPENCODE.md`](../OPENCODE.md) | TBD |
 
 **Requirement → feature trace**
 
 | Requirement | Features |
 | --- | --- |
-| TBD | BASHOS-001, BASHOS-002, BASHOS-003, BASHOS-004, BASHOS-005, BASHOS-006, BASHOS-007, BASHOS-008, BASHOS-009, BASHOS-010, BASHOS-011, BASHOS-012, BASHOS-021, BASHOS-024, BASHOS-025, BASHOS-027, BASHOS-028, BASHOS-029, BASHOS-030, BASHOS-031, BASHOS-032, BASHOS-033, BASHOS-034, BASHOS-035, BASHOS-036, BASHOS-037, BASHOS-038, BASHOS-039, BASHOS-040, BASHOS-041, BASHOS-042 |
+| TBD | BASHOS-001, BASHOS-002, BASHOS-003, BASHOS-004, BASHOS-005, BASHOS-006, BASHOS-007, BASHOS-008, BASHOS-009, BASHOS-010, BASHOS-011, BASHOS-012, BASHOS-021, BASHOS-024, BASHOS-025, BASHOS-027, BASHOS-028, BASHOS-029, BASHOS-030, BASHOS-031, BASHOS-032, BASHOS-033, BASHOS-034, BASHOS-035, BASHOS-036, BASHOS-037, BASHOS-038, BASHOS-039, BASHOS-040, BASHOS-041, BASHOS-042, BASHOS-045 |
 | §6 | BASHOS-013, BASHOS-014, BASHOS-015, BASHOS-016, BASHOS-017, BASHOS-018, BASHOS-019, BASHOS-020 |
 | §7 | BASHOS-019, BASHOS-020, BASHOS-026 |
 | §9 | BASHOS-022, BASHOS-023 |

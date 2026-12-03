@@ -404,3 +404,12 @@ features:
     prd: ["§1.1"]
     surface: docs
     docs: "docs/constitution.md"
+  - id: BASHOS-045
+    title: "Local-model fallback for engine runs"
+    description: "BASHOS_FALLBACK_MODEL (e.g. ollama/qwen3:8b) reruns a failed model call once on a second model through the OpenCode engine, under the same agent and tool policy, whether the primary backend is the engine, api or claude-code; an ollama/ model gets a credential-free OpenAI-compatible provider pointing at BASHOS_OLLAMA_URL. Off unless set."
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: cli
+    link: "src/bashos/opencode/fallback.py"
+    docs: "docs/OPENCODE.md"

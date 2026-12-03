@@ -69,6 +69,16 @@ OpenCode 2 reads the same `OPENCODE_CONFIG_CONTENT`, but measured against 2.0.20
 
 **Attached engines are different.** A running server's environment is already fixed, so the bearer route is closed and its owner keeps its credentials. Only an API key can still be pushed in, and only when the engine has none.
 
+## Local fallback
+
+`BASHOS_FALLBACK_MODEL` names a second engine model, provider-qualified, that a kernel loop's model call is rerun on once when the primary fails, whichever backend is primary. On the engine backend, a one-shot run (`complete()` or `act()`) is retried when the model fails: no credential, an expired token, a provider error, or the opaque 500 the engine returns for those. The rerun opens a fresh session under the same agent, so `policy.py` governs it exactly as it governs Claude; only the provider behind the model changes ([`opencode/fallback.py`](../src/bashos/opencode/fallback.py)).
+
+- **Ollama:** for an `ollama/<model>` fallback, bashOS adds a `provider.ollama` block (OpenAI-compatible, `baseURL` from `BASHOS_OLLAMA_URL`) to the spawned engine's `OPENCODE_CONFIG_CONTENT`, beside the Claude credential wiring. It carries no secret; Ollama needs none.
+- **Never retried:** a user's Stop, an unreachable engine, or the engine refusing bashOS's own socket credentials, since the fallback would fail the same way. A fallback that also fails is reported as it is.
+- **The `api` and `claude-code` backends:** their chat model is wrapped ([`runtime/fallback.py`](../src/bashos/runtime/fallback.py)), so a call that raises (a 429, a revoked key, a dead CLI) is answered by the engine running the fallback model as its own primary. Loops still never call a local model directly.
+- **Not covered:** desktop console windows (sessions held across turns), and attached engines, whose provider list bashOS cannot change.
+- **Visible:** the rerun emits a `fallback` lifecycle event, and its span lands in Phoenix like any other run.
+
 ## Policy: deny-by-default, bound to agents
 
 `opencode/policy.py` is the single place where bashOS's blast radius is defined. It compiles to two agents in the generated project config:
@@ -134,6 +144,8 @@ Inside the REPL, `engine` prints the same status table.
 | `BASHOS_OPENCODE_AUTH=never` | wire no credential; use whatever the engine has |
 | `BASHOS_OPENCODE_SYNC=0` | do not regenerate `opencode.jsonc` at start |
 | `BASHOS_BACKEND` | `opencode` (default), `claude-code`, or `api` |
+| `BASHOS_FALLBACK_MODEL` | rerun a failed one-shot run once on this engine model, e.g. `ollama/qwen3:8b` ([local fallback](#local-fallback)) |
+| `BASHOS_OLLAMA_URL` | where an `ollama/…` fallback model is served (default `http://127.0.0.1:11434`) |
 
 ## Keeping the engine current
 

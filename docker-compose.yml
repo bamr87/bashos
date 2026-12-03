@@ -12,6 +12,11 @@
 # `claude setup-token`) or ANTHROPIC_API_KEY in .env — an interactive CLI login
 # is not available in a container. bashOS bridges whichever it finds into the
 # OpenCode engine it supervises inside the container (the image ships it).
+#
+# Local fallback: set BASHOS_FALLBACK_MODEL=ollama/<model> to rerun a failed
+# Claude run on the host's Ollama (BASHOS_OLLAMA_URL). Phoenix requires a login
+# when it listens beyond loopback, as it does here: create a system API key in
+# its UI (Settings → API Keys) and set PHOENIX_API_KEY so traces are accepted.
 
 services:
   phoenix:
@@ -46,8 +51,13 @@ services:
       BASHOS_MODEL: ${BASHOS_MODEL:-claude-opus-5-5}
       BASHOS_BACKEND: ${BASHOS_BACKEND:-}
       BASHOS_OPENCODE_AUTH: ${BASHOS_OPENCODE_AUTH:-}
+      BASHOS_FALLBACK_MODEL: ${BASHOS_FALLBACK_MODEL:-}
+      BASHOS_OLLAMA_URL: ${BASHOS_OLLAMA_URL:-http://host.docker.internal:11434}
       PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+      PHOENIX_API_KEY: ${PHOENIX_API_KEY:-}
       BASHOS_TRACE: "1"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # the host's Ollama, for BASHOS_FALLBACK_MODEL
     depends_on:
       - phoenix
     restart: unless-stopped
@@ -66,7 +76,12 @@ services:
       BASHOS_MODEL: ${BASHOS_MODEL:-claude-opus-5-5}
       BASHOS_BACKEND: ${BASHOS_BACKEND:-}
       BASHOS_OPENCODE_AUTH: ${BASHOS_OPENCODE_AUTH:-}
+      BASHOS_FALLBACK_MODEL: ${BASHOS_FALLBACK_MODEL:-}
+      BASHOS_OLLAMA_URL: ${BASHOS_OLLAMA_URL:-http://host.docker.internal:11434}
       PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+      PHOENIX_API_KEY: ${PHOENIX_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   phoenix-data:
