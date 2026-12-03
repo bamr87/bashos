@@ -12,3 +12,8 @@ updates:
     directory: /docker
     schedule:
       interval: weekly
+    # Hold python at 3.14 until openinference-instrumentation-langchain (the `trace` extra)
+    # allows 3.15: every release so far declares requires_python <3.15 (docker/Dockerfile).
+    ignore:
+      - dependency-name: python
+        versions: [">=3.15"]
