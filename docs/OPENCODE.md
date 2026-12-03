@@ -69,7 +69,6 @@ OpenCode 2 reads the same `OPENCODE_CONFIG_CONTENT`, but measured against 2.0.20
 
 **Attached engines are different.** A running server's environment is already fixed, so the bearer route is closed and its owner keeps its credentials. Only an API key can still be pushed in, and only when the engine has none.
 
-
 ## Local fallback
 
 `BASHOS_FALLBACK_MODEL` names a second engine model, provider-qualified, that a kernel loop's model call is rerun on once when the primary fails, whichever backend is primary. On the engine backend, a one-shot run (`complete()` or `act()`) is retried when the model fails: no credential, an expired token, a provider error, or the opaque 500 the engine returns for those. The rerun opens a fresh session under the same agent, so `policy.py` governs it exactly as it governs Claude; only the provider behind the model changes ([`opencode/fallback.py`](../src/bashos/opencode/fallback.py)).
